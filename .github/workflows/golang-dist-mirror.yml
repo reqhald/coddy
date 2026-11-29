@@ -2,7 +2,7 @@ name: golang-dist mirror
 
 on:
   schedule:
-    - cron: "0 */6 * * *"
+    - cron: "0 */2 * * *"
   workflow_dispatch:
 
 permissions:
@@ -12,14 +12,28 @@ jobs:
   mirror:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve latest upstream tag
+        id: latest
+        shell: bash
+        run: |
+          latest=$(git ls-remote --refs --tags https://github.com/coddy-project/coddy-agent \
+            | awk '{ print $2 }' | sed 's,^refs/tags/,,' | sort -V | tail -1)
+          echo "tag=${latest}" >> "${GITHUB_OUTPUT}"
+          echo "latest tag: ${latest}"
+
       - uses: projg2/golang-dist-mirror-action@b895c654b8ec24ebf3c9298d4bd7e2b5b8d0d4e5
         with:
           # fine-grained PAT: contents:write, workflows:write, metadata:read
           # GITHUB_TOKEN cannot be used: pushes made by a workflow do not
-          # trigger the golang-dist workflow baked into each pushed tag.
+          # trigger the golang-dist workflow baked into the pushed tag.
           token: ${{ secrets.GOLANG_DIST_TOKEN }}
           # standalone mirror, so upstream is explicit (no GitHub parent)
           upstream-repo: https://github.com/coddy-project/coddy-agent
+          # tarball only for the latest release: the filter is matched against
+          # the tag name, so it must be the exact latest tag
+          tag-filter: ${{ steps.latest.outputs.tag }}
           # must match S="${WORKDIR}/coddy-agent-${PV}" in the ebuild;
           # dist-filename stays coddy-<tag> (this repo's name)
           vendor-dir-format: coddy-agent-@TAG@

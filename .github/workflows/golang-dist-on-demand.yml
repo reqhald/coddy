@@ -21,5 +21,7 @@ jobs:
       - uses: projg2/golang-dist-action@faaf527cf4e9ceb186d9c12391623b2e241f3844
         with:
           tag: ${{ inputs.tag }}
+          # ref_name is 'main' on a dispatch run, so the filename must be explicit
+          dist-filename: coddy-${{ inputs.tag }}
           # matches S="${WORKDIR}/coddy-agent-${PV}" in the ebuild
           vendor-dir: coddy-agent-${{ inputs.tag }}
