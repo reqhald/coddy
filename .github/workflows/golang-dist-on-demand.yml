@@ -1,0 +1,25 @@
+name: golang-dist on demand
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag to build tarballs for (e.g. 1.4.52)
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  golang-dist:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag }}
+
+      - uses: projg2/golang-dist-action@faaf527cf4e9ceb186d9c12391623b2e241f3844
+        with:
+          tag: ${{ inputs.tag }}
+          # matches S="${WORKDIR}/coddy-agent-${PV}" in the ebuild
+          vendor-dir: coddy-agent-${{ inputs.tag }}

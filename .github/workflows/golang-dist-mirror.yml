@@ -1,0 +1,25 @@
+name: golang-dist mirror
+
+on:
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: projg2/golang-dist-mirror-action@b895c654b8ec24ebf3c9298d4bd7e2b5b8d0d4e5
+        with:
+          # fine-grained PAT: contents:write, workflows:write, metadata:read
+          # GITHUB_TOKEN cannot be used: pushes made by a workflow do not
+          # trigger the golang-dist workflow baked into each pushed tag.
+          token: ${{ secrets.GOLANG_DIST_TOKEN }}
+          # standalone mirror, so upstream is explicit (no GitHub parent)
+          upstream-repo: https://github.com/coddy-project/coddy-agent
+          # must match S="${WORKDIR}/coddy-agent-${PV}" in the ebuild;
+          # dist-filename stays coddy-<tag> (this repo's name)
+          vendor-dir-format: coddy-agent-@TAG@
